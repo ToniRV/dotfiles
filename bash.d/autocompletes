@@ -41,11 +41,19 @@ fi
 complete -d cd
 
 # Check https://gist.github.com/danpal/6283375
-# Add completion for marks shortcuts
+# Add completion for marks shortcuts, ignoring case like the rest of readline
+# (completion-ignore-case in inputrc does not apply to `compgen -W` word lists)
 _completemarks() {
-  local curw=${COMP_WORDS[COMP_CWORD]}
-  local wordlist=$(find "$MARKPATH" -type l -exec basename {} \; 2> /dev/null)
-  COMPREPLY=($(compgen -W '${wordlist[@]}' -- "$curw"))
+  local cur=${COMP_WORDS[COMP_CWORD]} mark restore_nocase
+  restore_nocase=$(shopt -p nocasematch)
+  shopt -s nocasematch
+  COMPREPLY=()
+  for mark in "$MARKPATH"/*; do
+    [[ -L "$mark" ]] || continue
+    mark=${mark##*/}
+    [[ "$mark" == "$cur"* ]] && COMPREPLY+=("$mark")
+  done
+  $restore_nocase
   return 0
 }
 complete -F _completemarks jump unmark
