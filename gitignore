@@ -12,3 +12,5 @@ venv/
 .vscode/
 .netrwhist
 CMakeLists.txt.user*
+
+**/.claude/settings.local.json
